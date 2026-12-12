@@ -39,7 +39,8 @@ class Test(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=False,
     )
     price:Mapped[float]=mapped_column(
-        Numeric(10,2)
+        Numeric(10,2),
+        nullable=True
     )
     type:Mapped[TestType]=mapped_column(
         Enum(TestType, name="test_type_enum", native_enum=True),
@@ -73,6 +74,13 @@ class Test(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=False,
         default=timedelta(days=365),
         server_default=text("'12 months'"),
+    )
+
+    evauation_window:Mapped[timedelta]=mapped_column(
+        Interval,
+        nullable=False,
+        default=timedelta(days=7),
+        server_default=text("'1 week")
     )
 
     created_by: Mapped[list["User"]] = relationship(

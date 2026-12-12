@@ -16,6 +16,8 @@ class QuestionType(str,enum.Enum):
     SHORT_ANSWER="short_answer"
     CASE_STUDY="case_study"
     NUMERICAL="numerical"
+    DESCRIPTIVE="descriptive"
+    TRUE_FALSE="true_or_false"
     
 class Difficulty(str,enum.Enum):
     EASY="easy"
@@ -38,6 +40,8 @@ class TestType(str,enum.Enum):
     FULL_SYLLABUS_TEST="full_syllabus_test"
     MCQ_TEST="mcq_test"
     CASE_STUDY_TEST="case_study_test"
+    PVQ="pyq"
+    REVISION="revison"
     
 class TestStatus(str,enum.Enum):
     DRAFT="draft"
