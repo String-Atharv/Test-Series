@@ -1,7 +1,7 @@
 from app.models.course_hierarchy import Questions
 from datetime import datetime, timedelta
 from app.models.common.enums import TestStatus
-from sqlalchemy import Enum, Numeric, DateTime, Interval, text
+from sqlalchemy import Enum, Numeric, DateTime, Interval, text,UniqueConstraint
 from app.models.common.enums import TestType
 from app.models.common.base import TimestampMixin, UUIDPrimaryKeyMixin, Base
 from sqlalchemy import String, Integer, ForeignKey, true, Table, Column
@@ -24,12 +24,13 @@ test_creators_table = Table(
     Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
 )
 
-test_questions_table=Table(
+test_questions_table = Table(
     "test_questions",
     Base.metadata,
-    Column("question_id",ForeignKey("questions.id",ondelete="CASCADE"),primary_key=True),
-    Column("test_id",ForeignKey("tests.id",ondelete="CASCADE"),primary_key=True),
-    Column("question_order",Integer,nullable=False,index=True),
+    Column("question_id", ForeignKey("questions.id", ondelete="CASCADE"), primary_key=True),
+    Column("test_id", ForeignKey("tests.id", ondelete="CASCADE"), primary_key=True),
+    Column("question_order", Integer, nullable=False, index=True),
+    UniqueConstraint("test_id", "question_order", name="uq_test_questions_test_id_order"),
 )
 
 class Test(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -76,11 +77,11 @@ class Test(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         server_default=text("'12 months'"),
     )
 
-    evauation_window:Mapped[timedelta]=mapped_column(
+    evaluation_deadline_window:Mapped[timedelta]=mapped_column(
         Interval,
-        nullable=False,
+        nullable=True,
         default=timedelta(days=7),
-        server_default=text("'1 week")
+        server_default=text("'1 week'"),
     )
 
     created_by: Mapped[list["User"]] = relationship(
@@ -104,6 +105,7 @@ class Test(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         uselist=False,
         cascade="all, delete-orphan",
     )
+
 
     def __repr__(self) -> str:
         return f"<Test(name={self.name},type={self.type})"
