@@ -14,9 +14,10 @@ email-validator==2.2.0
 # =========================
 # Database
 # =========================
-sqlalchemy==2.0.43
+sqlalchemy[asyncio]==2.0.43
 asyncpg==0.30.0
 alembic==1.16.4
+greenlet>=3.0.0
 
 # =========================
 # Authentication & Security
@@ -42,3 +43,8 @@ pytest-asyncio==1.1.0 # unit testing of async functions
 # Storage / AWS S3
 # =========================
 aioboto3==13.2.0
+
+# =========================
+# PDF Generation
+# =========================
+reportlab>=4.0.0
