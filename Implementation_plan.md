@@ -23,8 +23,9 @@ test_questions (test_questions_table) is missing UniqueConstraint("test_id", "qu
 Evaluation.py: Missing evaluation_deadline_at (DateTime(timezone=True) | None) required for FR-052, FR-053, and FR-054 (overdue filtering).
 Filename casing note: app/schemas/ currently has user.py while references/open editors sometimes show User.py; standardize imports to lowercase app.schemas.user so Linux/Docker deployments don't break on case-sensitive filesystems.
 Object Storage & PDF Generation (compose.yaml, config.py, requirements.txt):
-aioboto3==13.2.0 is installed, but MinIO is not yet in compose.yaml and storage settings (STORAGE_ENDPOINT, STORAGE_BUCKET, STORAGE_ACCESS_KEY, STORAGE_SECRET_KEY, MAX_PDF_SIZE_BYTES) are not in Settings.
-No PDF generation library is installed yet for FR-027 (QuestionPaper PDF generation).
+aioboto3==13.2.0 and reportlab are configured in requirements.txt, MinIO is configured in compose.yaml and .env.example, and storage settings (MINIO_ENDPOINT, MINIO_EXTERNAL_ENDPOINT, MINIO_BUCKET, MINIO_ACCESS_KEY, MINIO_SECRET_KEY, MINIO_SECURE, MAX_PDF_SIZE_BYTES) are in Settings.
+StorageService, file validation, and PdfService (for FR-027 QuestionPaper PDF generation) remain to be implemented in Phase 0 / Phase 4.
+
 2. Phased Implementation Plan
 Phase 0 — Foundation, Schema Alignment & Infrastructure
 
@@ -32,19 +33,24 @@ Goal: Establish domain exceptions, role/active-user guards, MinIO object storage
 
 Domain Exceptions & Handlers:
 Implement AppError, ResourceNotFoundError (404), PermissionDeniedError (403), ConflictError (409), InvalidStateTransitionError (409), and DomainValidationError (422) in app/core/exceptions.py.
+
 Register global FastAPI exception handlers in app/main.py and structured logging context (request_id, user_id, route, duration).
-Add /health/live and /health/ready endpoints (backend skill §Observability).
+Add /health/live and /health/ready endpoints.
 Auth Dependencies:
 Update get_current_user_from_jwt in app/api/deps.py to enforce user.is_active (FR-006).
 Add require_roles(*roles: UserRole) and convenience dependencies get_current_teacher (TEACHER, optionally ADMIN where FR allows) in app/api/deps.py.
 Database Schema & Alembic Migration:
 Update enums.py, Questions.py, Test.py, and Evaluation.py for the missing columns and UniqueConstraint("test_id", "question_order").
 Generate, manually review, and test a new Alembic migration against PostgreSQL.
+
 Object Storage & File Validation:
-Add MinIO service to compose.yaml and storage config to app/core/config.py and .env.example.
+(Configured) MinIO service is in compose.yaml and storage config is in app/core/config.py and .env.example.
 Create app/services/storage_service.py wrapping aioboto3 with controlled key builders (question-papers/{test_id}/paper.pdf, evaluations/{evaluation_id}/checked-answer.pdf), upload, delete, and authorized streaming / presigned URL generation (FR-081, FR-082).
+
 Create app/core/file_validation.py to validate PDF uploads by byte size, %PDF- magic header, and sanitized filename (FR-039, FR-065).
-Add a pure-Python PDF generator (reportlab or weasyprint—see open question below) behind app/services/pdf_service.py for FR-027.
+
+Create app/services/pdf_service.py using reportlab (added to requirements.txt) for FR-027.
+
 Phase 1 — Curriculum Read Access & Pagination Helpers
 
 Goal: Give teachers read/filter access to the curriculum hierarchy (Course → Subject → Chapter → Topic) so they can tag questions with valid topic_ids, plus shared pagination schemas.
