@@ -10,6 +10,11 @@ class UserRepository:
         result=await db.execute(stmt)
         return result.scalar_one_or_none()
 
+    @staticmethod
+    async def get_active_user_by_id(db:AsyncSession,id:str)->User|None:
+        stmt=select(User).where(User.id==id and User.is_active==True)
+        result=await db.execute(stmt)
+        return result.scalar_one_or_none()
 
     @staticmethod
     async def get_user_by_email(db:AsyncSession,email:str)->User | None:
